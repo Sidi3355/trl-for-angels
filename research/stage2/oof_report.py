@@ -39,9 +39,10 @@ from vcbench_oof import ARMS  # noqa: E402
 EXPERIMENT = ROOT / "results" / "stage2" / "experiments" / "s3_vcbench_finetune"
 FT = {"ft_released": ("FT", "Kev fine-tuned on real founders, from the released checkpoint"),
       "ft_c4init": ("FT-C4", "Kev fine-tuned on real founders, from stage 1's C4")}
-# New entities get the two slots of stage 1's validated palette that never share a plot with
-# them (C1a's and C1b's: those conditions exist only on the generated founders).
-FT_STYLE = {"ft_released": ("#2a78d6", "o"), "ft_c4init": ("#eb6834", "s")}
+# With EXTRA's purple and C4's green, amber and pink pass the dataviz validator on every pair
+# (blue fails against the purple, orange against the green). Both are light on white, so each
+# series also has its own marker shape, a direct label and a row in reliability_table.csv.
+FT_STYLE = {"ft_released": ("#eda100", "o"), "ft_c4init": ("#e87ba4", "s")}
 # (A, B, what A minus B answers); only the pairs whose models were run are reported.
 COMPARISONS = [
     ("ft_released", "extra", "what training on real founders adds to the released Kev"),

@@ -160,7 +160,8 @@ def plot_reliability(series: list[tuple], path: Path, title: str, footer: str) -
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(6.4, 5.2), dpi=200)
+    fig, ax = plt.subplots(figsize=(6.4, 5.3 + 0.2 * len(series)), dpi=200)
+    ends: list[list] = []
     fig.patch.set_facecolor(SURFACE)
     ax.set_facecolor(SURFACE)
     ax.plot([0, 1], [0, 1], color=TEXT_2, lw=1, zorder=1)
@@ -177,8 +178,18 @@ def plot_reliability(series: list[tuple], path: Path, title: str, footer: str) -
                     color=color if b["count"] >= 5 else SURFACE,
                     markeredgecolor=SURFACE if b["count"] >= 5 else color)
         if xs:
-            ax.annotate(short, (xs[-1], ys[-1]), xytext=(7, 0), textcoords="offset points",
-                        color=TEXT, fontsize=9, va="center")
+            ends.append([xs[-1], ys[-1], min(max(ys[-1], 0.02), 0.98), short])
+    # Direct labels at each line's last point; labels that would overlap are moved apart.
+    for _ in range(20):
+        for a in ends:
+            for b in ends:
+                if a is not b and abs(a[0] - b[0]) < 0.2 and 0 <= b[2] - a[2] < 0.05:
+                    up = min((0.05 - (b[2] - a[2])) / 2, 0.98 - b[2])  # stay inside the axes
+                    b[2] += up
+                    a[2] = b[2] - 0.05
+    for x, yv, at, short in ends:
+        ax.annotate(short, (x, yv), xytext=(x + 0.018, at), textcoords="data",
+                    color=TEXT, fontsize=9, va="center")
     ax.set(xlim=(0, 1), ylim=(0, 1))
     ax.set_xlabel("Predicted probability of success (bin average)", color=TEXT, fontsize=10)
     ax.set_ylabel("Share of founders who succeeded", color=TEXT, fontsize=10)
@@ -187,7 +198,9 @@ def plot_reliability(series: list[tuple], path: Path, title: str, footer: str) -
     ax.tick_params(colors=TEXT_2, labelsize=8)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    ax.legend(loc="upper left", fontsize=8, frameon=False, labelcolor=TEXT)
+    # Below the axes: inside them a legend sits on top of whichever line runs there.
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.13), fontsize=8, frameon=False,
+              labelcolor=TEXT, borderaxespad=0)
     fig.text(0.01, 0.01, footer, color=TEXT_2, fontsize=7)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     path.parent.mkdir(parents=True, exist_ok=True)
