@@ -7,8 +7,10 @@
 # OUT (folder pushed to GitHub). Secrets arrive as env vars: ANTHROPIC_API_KEY (if attached).
 set -uo pipefail
 
-# d_prod (D3): the production model on C3's input (TRL's 40 answers), chosen at D2. Needs data/splits and data/answers. About 2 hours.
-TASK="d_prod"
+# s3 (stage 2, S3): Kev fine-tuned on VCBench's real founders, five folds, from released Kev
+# (GPU 0) and from stage 1's C4 (GPU 1), each fold scored by the model that never saw it.
+# Needs the GITHUB_TOKEN to read Sidi3355/think-reason-learn-toolkit. About 3 hours on T4 x2.
+TASK="s3"
 
 echo "$TASK" > "$OUT/task.txt"
 git -C "$REPO" rev-parse --short HEAD > "$OUT/repo_commit.txt"
@@ -110,7 +112,9 @@ case "$TASK" in
     # VCBench's profiles and labels are private. They are cloned into WORK, which is never
     # pushed. Only what MASTER_PLAN 12.2 allows goes to OUT: founder ids with probabilities,
     # each fold's report, and logs of losses and progress.
-    S3_ARMS="released"  # one arm: its folds are split over the GPUs. Two arms: a GPU each.
+    # Two arms, as S1's result set (results/stage2/experiments/s3_vcbench_finetune/
+    # PREREGISTRATION.md). One arm: its folds are split over the GPUs. Two arms: a GPU each.
+    S3_ARMS="released c4init"
     TOOLKIT_URL="https://github.com/Sidi3355/think-reason-learn-toolkit.git"
     if ! git -c http.extraHeader="$AUTH" clone -q --depth 1 "$TOOLKIT_URL" "$WORK/toolkit"; then
       echo "Cannot read the private toolkit repo. Edit the GITHUB_TOKEN so its repository" \
