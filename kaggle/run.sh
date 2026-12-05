@@ -105,6 +105,41 @@ case "$TASK" in
       --kev-dir "$WORK/kev" --prod-data "$WORK/kev_data/prod" --out-root "$OUT" \
       --gpus 0,0 --predict-splits val || exit 1
     ;;
+  s3)
+    # S3 (stage 2): Kev fine-tuned on VCBench's real founders, scored out of fold.
+    # VCBench's profiles and labels are private. They are cloned into WORK, which is never
+    # pushed. Only what MASTER_PLAN 12.2 allows goes to OUT: founder ids with probabilities,
+    # each fold's report, and logs of losses and progress.
+    S3_ARMS="released"  # one arm: its folds are split over the GPUs. Two arms: a GPU each.
+    TOOLKIT_URL="https://github.com/Sidi3355/think-reason-learn-toolkit.git"
+    if ! git -c http.extraHeader="$AUTH" clone -q --depth 1 "$TOOLKIT_URL" "$WORK/toolkit"; then
+      echo "Cannot read the private toolkit repo. Edit the GITHUB_TOKEN so its repository" \
+        "access also includes Sidi3355/think-reason-learn-toolkit (Contents: Read-only)." >&2
+      exit 1
+    fi
+    export TRL_TOOLKIT_DIR="$WORK/toolkit"
+    n_gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader | wc -l)
+    part() {  # arm, folds, gpu
+      "$PY" "$REPO/research/stage2/vcbench_oof.py" --arm "$1" --folds "$2" --gpu "$3" \
+        --port "$((8020 + $3))" --kev-dir "$WORK/kev" --work "$WORK/s3" --out-root "$OUT" \
+        > "$OUT/s3_$1_gpu$3.log" 2>&1
+    }
+    pids=""
+    set -- $S3_ARMS
+    if [ "$n_gpu" -lt 2 ]; then
+      ( rc=0; for arm in "$@"; do part "$arm" 0,1,2,3,4 0 || rc=1; done; exit $rc ) & pids="$!"
+    elif [ "$#" -eq 1 ]; then
+      part "$1" 0,1,2 0 & pids="$!"
+      part "$1" 3,4 1 & pids="$pids $!"
+    else
+      part "$1" 0,1,2,3,4 0 & pids="$!"
+      part "$2" 0,1,2,3,4 1 & pids="$pids $!"
+    fi
+    failed=0
+    for pid in $pids; do wait "$pid" || failed=1; done
+    tail -n 30 "$OUT"/s3_*_gpu*.log
+    [ "$failed" -eq 0 ] || { echo "an S3 part failed: see the s3_*.log files" >&2; exit 1; }
+    ;;
   *)
     echo "unknown TASK $TASK" >&2
     exit 2

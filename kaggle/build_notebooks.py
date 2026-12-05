@@ -115,7 +115,7 @@ fine-tuning test.
 
 
 REPO_URL = "https://github.com/Sidi3355/trl-for-angels.git"
-REPO_BRANCH = "claude/determined-albattani-dl2cyy"
+REPO_BRANCH = "claude/sharp-galileo-1aumnj"
 RESULTS_BRANCH = "kaggle-results"
 
 RUNNER_SECRETS = """
@@ -168,8 +168,9 @@ where Claude reads them. You don't need to watch it.
 **One-time setup**
 1. Settings → **Accelerator: GPU T4** and **Internet: On**.
 2. Add-ons → **Secrets**, attached to this notebook:
-   - `GITHUB_TOKEN`: a fine-grained GitHub token for `Sidi3355/trl-for-angels` only, with
-     **Contents: Read and write**.
+   - `GITHUB_TOKEN`: a fine-grained GitHub token for `Sidi3355/trl-for-angels`, with
+     **Contents: Read and write**. For stage 2's tasks on real founders (S3 onwards) the same
+     token also needs `Sidi3355/think-reason-learn-toolkit`, where Read-only is enough.
    - `ANTHROPIC_API_KEY`: your Claude Console key (needed from step A4).
 
 **Each run:** **Save Version → Save & Run All (Commit) → Save**. It runs in the background

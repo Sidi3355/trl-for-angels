@@ -14,6 +14,10 @@ whichever of base, ep1 and ep2 has the lowest val log-loss (raw probabilities). 
 checkpoint's temperature is then fitted on val with Kev's own fit_temperature (min NLL, micro)
 and written into it, so the served model returns calibrated probabilities. Writes
 <out>/report.json and <out>/chosen (a copy of the chosen checkpoint).
+
+Stage 2 reuses this for other data and starting points: --data-dir names the folder holding
+train.jsonl and val.jsonl, and --init the checkpoint to start from (a Hub id, optionally
+pinned as id@commit, or a local folder). Without them it runs exactly as in stage 1.
 """
 
 from __future__ import annotations
@@ -108,6 +112,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="prod with C3's input: turn on gradient checkpointing")
     ap.add_argument("--kev-dir", type=Path, required=True)
     ap.add_argument("--data", type=Path, default=ROOT / "data" / "kev")
+    ap.add_argument("--data-dir", type=Path, default=None,
+                    help="stage 2: the folder with train.jsonl and val.jsonl "
+                         "(default: <data>/<condition>)")
+    ap.add_argument("--init", default=BASE,
+                    help="stage 2: the checkpoint to start from (default: the released Kev)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dtype", default="fp32")
@@ -119,24 +128,25 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     sys.path.insert(0, str(args.kev_dir))
-    from kev.checkpoint import read_meta, write_meta
+    from kev.checkpoint import read_meta, resolve_run, write_meta
     from kev.data import load_records
     from kev.metrics import fit_temperature
 
     checkpointing = args.checkpointing if args.checkpointing is not None else int(
         args.condition == "c3" or args.long_states)
-    data = args.data / args.condition
+    data = args.data_dir or args.data / args.condition
     args.out.mkdir(parents=True, exist_ok=True)
     val = load_records(data / "val.jsonl", source=args.condition)
     r = recipe(BASE)
-    report: dict = {"condition": args.condition, "base": BASE, "recipe": r, "lr": LR,
+    report: dict = {"condition": args.condition, "base": BASE, "init": args.init,
+                    "recipe": r, "lr": LR,
                     "max_state": MAX_STATE, "batch": args.batch, "accum": args.accum,
                     "checkpointing": checkpointing, "dtype": args.dtype, "runs": {}}
 
     def save() -> None:
         (args.out / "report.json").write_text(json.dumps(report, indent=2, default=str))
 
-    candidates = {"base": BASE}
+    candidates = {"base": args.init}  # "base" is the starting checkpoint, before training
     scores = {}
     report["val_raw"] = scores
 
@@ -150,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     # The base checkpoint is scored first, so a scoring problem shows in minutes, before any
     # training time is spent; each epoch is scored as soon as it's trained.
     score_candidate("base")
-    init = BASE
+    init = args.init
     for epoch in ("ep1", "ep2"):
         out = args.out / epoch
         report["runs"][epoch] = train(args.kev_dir, data / "train.jsonl", init, out, r,
@@ -184,9 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         report["temperature_note"] = "at the edge of Kev's 0.25-4 grid: check val size"
     dest = args.out / "chosen"
     if chosen == "base":
-        from huggingface_hub import snapshot_download
-
-        shutil.copytree(snapshot_download(BASE), dest, dirs_exist_ok=True)
+        shutil.copytree(resolve_run(args.init), dest, dirs_exist_ok=True)
     else:
         shutil.copytree(candidates[chosen], dest, dirs_exist_ok=True)
     meta = read_meta(str(dest))
