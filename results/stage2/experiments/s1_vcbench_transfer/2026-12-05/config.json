@@ -1,0 +1,29 @@
+{
+  "step": "S1",
+  "dataset": "vcbench-public",
+  "founders": 4500,
+  "successful": 405,
+  "question": "Will this founder's company succeed (exit, IPO or funding over $500M)?",
+  "models": {
+    "extra": "jaredpalmer/kev-0.6b",
+    "c4": "Sidi3355/trl-for-angels-kev-c4@931ccd8caddb4abc90db09bdca01dceeda77f248"
+  },
+  "stage1_train_base_rate": 0.2,
+  "vcbench_base_rate": 0.09,
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 42,
+    "stratified": true,
+    "paired": true
+  },
+  "ece_bins": 10,
+  "beta": 0.5,
+  "threshold": "TRL best_threshold on four folds, applied to the fifth",
+  "platt": "logistic regression on the log-odds, no penalty, four folds to the fifth",
+  "code": {
+    "this_repo": "0360fd5",
+    "trl_fork": "d9d1380",
+    "kev": "2074cc4",
+    "toolkit": "c6f63b1"
+  }
+}

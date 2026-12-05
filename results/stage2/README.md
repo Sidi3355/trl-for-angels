@@ -16,9 +16,9 @@ probability is worth anything where a decision depends on it. The plan and its r
 
 | Step | What it does | Status | Where |
 |---|---|---|---|
-| S1 | Kev, as released and as fine-tuned on generated founders, scored on 4,500 real founders it has never seen (VCBench's public split) | scoring; predictions registered | [experiments/s1_vcbench_transfer/](experiments/s1_vcbench_transfer/PREREGISTRATION.md) |
+| S1 | Kev, as released and as fine-tuned on generated founders, scored on 4,500 real founders it has never seen (VCBench's public split) | done: the model trained on generated founders ranks real ones better than released Kev (ROC-AUC 0.635 against 0.594, interval of the difference 0.026 to 0.056) | [experiments/s1_vcbench_transfer/](experiments/s1_vcbench_transfer/README.md) |
 | S2 | Port the decision combiner to TRL 0.4.0, with probabilities instead of yes/no in the text the decision model reads | done: ported and tested; yes/no costs a simple reader 0.03 ROC-AUC on train | [experiments/s2_decision_combiner/](experiments/s2_decision_combiner/README.md) |
-| S3 | Fine-tune Kev on real founders and score it out of fold | proposed (Kaggle) | |
+| S3 | Fine-tune Kev on real founders and score it out of fold, starting from released Kev and from C4 | registered; waiting for the Kaggle run | [experiments/s3_vcbench_finetune/](experiments/s3_vcbench_finetune/PREREGISTRATION.md) |
 | S4 | Redo stage 1's C3 with probabilities as its input | proposed (Kaggle) | |
 | S5 | Kev against Jev as TRL's answerer | proposed (Kaggle) | |
 | S6 | A calibrated reader in GP-Bench's fund harness | proposed | |

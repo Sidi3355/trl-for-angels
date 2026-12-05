@@ -653,3 +653,18 @@ Entries below belong to stage 2 (`MASTER_PLAN.md` section 12). Each is marked wi
 - **Stage 1's pins are unchanged:** S1 and any rerun of a stage 1 condition still use the
   0.3.0 branch (`d9d1380`).
 
+## 2026-12-05 · S1 · Result, and what it sets for S3
+
+- **Result:** on VCBench's 4,500 real founders, C4 (Kev fine-tuned on generated founders)
+  has ROC-AUC 0.635 (0.605 to 0.662) against 0.594 (0.563 to 0.622) for released Kev. The
+  paired difference is +0.041 (+0.026 to +0.056). C4's ECE is 0.138 as shipped and 0.019
+  after moving its base rate from 20% to 9%.
+- **Decision:** S3 runs two arms, as S1's pre-registration set for this outcome: Kev
+  fine-tuned on real founders from the released checkpoint, and from C4.
+- **Predictions:** 1 to 4 held. 5 failed: C4 gave 9 founders more than 0.5 (highest 0.67),
+  where none was predicted. 6 is the private comparison with Vela's models.
+- **Check:** the TRL checkout was switched to another branch for a few minutes during the
+  released-Kev run, by mistake. 400 founders scored around that time were scored again from
+  scratch and match exactly (`research/stage2/rescore_check.py`).
+- **Cost:** CPU only, about 50 minutes a model, no API calls.
+- **Evidence:** `results/stage2/experiments/s1_vcbench_transfer/`.
