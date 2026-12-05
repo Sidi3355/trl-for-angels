@@ -668,3 +668,20 @@ Entries below belong to stage 2 (`MASTER_PLAN.md` section 12). Each is marked wi
   scratch and match exactly (`research/stage2/rescore_check.py`).
 - **Cost:** CPU only, about 50 minutes a model, no API calls.
 - **Evidence:** `results/stage2/experiments/s1_vcbench_transfer/`.
+
+## 2026-12-05 · S3 · How Kev is fine-tuned and scored on real founders
+
+- **Decision:** five models per arm, one per fold of VCBench's public split. Each trains on
+  three folds, chooses its checkpoint and temperature on a fourth and scores the fifth, so
+  every founder is scored by a model that was neither trained nor tuned on them.
+- **Decision:** two arms, from released Kev and from C4, as S1's result set.
+- **Decision:** stage 1's C4 recipe unchanged, except that gradient checkpointing is on
+  (VCBench's longest profile is 538 tokens against stage 1's 316; a T4 has 15 GB). No search
+  over settings.
+- **Decision:** the fold models' weights are not kept. They are trained on private profiles,
+  and no later step needs them yet.
+- **Private data:** the Kaggle job clones the private toolkit into a folder that is never
+  pushed. Only founder ids with probabilities, each fold's report and the training logs go
+  to the public `kaggle-results` branch.
+- **Pre-registered:** `results/stage2/experiments/s3_vcbench_finetune/PREREGISTRATION.md`,
+  committed before the job was run.

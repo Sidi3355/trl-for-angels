@@ -116,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
             row |= {m: point[c][m], f"{m}_lo": lo, f"{m}_hi": hi}
         q = np.percentile(v["p"], [50, 90, 99])
         row |= {"p_mean": float(v["p"].mean()), "p_p50": float(q[0]), "p_p90": float(q[1]),
-                "p_p99": float(q[2]), "p_max": float(v["p"].max())}
+                "p_p99": float(q[2]), "p_max": float(v["p"].max()),
+                "above_half": int((v["p"] > 0.5).sum())}
         rows.append(row)
 
     paired = []
@@ -178,11 +179,13 @@ def main(argv: list[str] | None = None) -> int:
              f"from {args.bootstrap:,} stratified bootstrap resamples. Columns are explained "
              "in [metrics_dictionary.md](../metrics_dictionary.md).", "",
              "| | ROC-AUC | PR-AUC | ECE as shipped | ECE after Platt | F0.5 | Precision | "
-             "Recall | Highest probability |", "|---|---|---|---|---|---|---|---|---|"]
+             "Recall | Highest probability | Founders above 0.5 |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['name']} | {cell(r, 'roc_auc')} | {cell(r, 'pr_auc')} | "
                      f"{cell(r, 'ece')} | {cell(r, 'ece_platt')} | {cell(r, 'f05')} | "
-                     f"{r['precision']:.3f} | {r['recall']:.3f} | {r['p_max']:.2f} |")
+                     f"{r['precision']:.3f} | {r['recall']:.3f} | {r['p_max']:.2f} | "
+                     f"{r['above_half']} |")
     for a, b, what in COMPARISONS:
         part = [r for r in paired if (r["a"], r["b"]) == (a, b)]
         if not part:
