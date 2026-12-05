@@ -4,8 +4,9 @@ Context file for Claude Code. It records every decision already made for this pr
 
 ## 0. Amendments (newest first; these override the sections below)
 
+- **2026-12-05 · Stage 2 lives in this repo (user decision).** Everything up to the preprint is **stage 1**. The research extension is **stage 2**: its plan, rules and step order are section 12, its code is `research/stage2/`, and its results start at `results/stage2/README.md`. Stage 1's results, files and step names are not changed. The owner runs the Kaggle GPU jobs when asked.
 - **2026-12-05 · Research only; the app is frozen (user decision).** The investor product (sections 7, 8 and 8b, stage E and the app half of stage G) is no longer worked on. The code in `app/`, `kev_server/` and `shared/` stays as it is. Work from here extends the research: tests on real benchmarks, the interp steps (stage F) and rigour. New steps are agreed with the user one at a time, as before.
-- **2026-12-05 · Private material stays out of this repo.** This repository is public. Two private starter repositories from Vela are now forked to the owner's account. Nothing from them (data, cached answers, founder records, run traces, unpublished numbers) is committed here. Work that uses them lives in a private repository.
+- **2026-12-05 · Private material stays out of this repo.** This repository is public. Two private starter repositories from Vela are now forked to the owner's account. Nothing from them (data, cached answers, founder records, run traces, unpublished numbers) is committed here. The code that uses them is here and reads them at run time from a private checkout (section 12.2).
 - **2026-12-05 · TRL fork status (checked, nothing changed).** Upstream `Vela-Research/think-reason-learn` is at 0.4.0 (`ac55ccb`, 1 December 2026). Every result in this repo was produced on 0.3.0 (`3437d64`) and stays as recorded in `results/run_info.json`. Our fork's `main` (`ec61ace`) is 10 commits ahead of upstream (five merged fixes) and 9 behind. `feature/decision-combiner` (`d9d1380`) is 2 ahead and 61 behind, and a trial merge onto 0.4.0 conflicts in 7 files (`llm/_adapters/systemone.py`, `llm/_questions.py`, `llm/_session.py`, three test files and the changelog). So the decision combiner and the choice descriptions need porting by hand before they run on 0.4.0 or go upstream as a pull request.
 
 - **2026-11-14 · Kev reads the best 40 questions (user decision).** C2, C3 and the production model use TRL's `max_rules=40`: the 40 questions with the best F0.5 on train, best first, instead of all ~100. All 100 would make each serialised state about 3,000 tokens and C3's fp32 fine-tune on the T4 about 7 hours (twice, if C3's input also wins for the production model); 40 is about 1,300 tokens and about 3 hours. A matched control, **C1a-40** (elastic net with the same `max_rules=40`, so the same 40 candidates), is added beside C1a (TRL as shipped, all questions). The answer matrices, CTRL, and the app's `rules.json` use those 40. Recorded as a deviation from library defaults (section 4b.3).
@@ -833,3 +834,66 @@ years: under 5
 - Verify the **VERIFY** items with a tiny test before building on them.
 - Write results in the structure of section 9c as you go, not at the end. Each experiment's folder README is part of that experiment being done.
 - Keep the research code and the app separate. The app only loads the saved artifacts: rules, the production model and the threshold table.
+
+## 12. Stage 2: the research extension (from 2026-12-05)
+
+Stage 1 is everything above: the hackathon research on 3,000 generated founders, the app and the preprint. Stage 2 extends the research only. It adds to stage 1 and never overwrites it.
+
+### 12.1 What stage 2 asks
+
+Stage 1's key result: on generated founders, fine-tuning made a small open decision model (Kev) well calibrated (ECE 0.262 to 0.012) but no more accurate than TRL's elastic net, and timid (it never said more than about 0.4). Stage 2 asks whether that holds on real data, and whether it's worth anything there:
+
+1. Does Kev rank **real** founders, before and after training on real labels, and how does it compare with the models Vela has already scored?
+2. Did C3 lose to the elastic net because it read yes/no answers instead of probabilities?
+3. Can open Kev replace closed Jev as TRL's answerer?
+4. Does a calibrated probability pay where a decision depends on it (GP-Bench)?
+5. Why is fine-tuned Kev timid (interp)?
+
+### 12.2 Private material (this repo is public)
+
+Stage 2 uses two private repositories from Vela, forked to the owner's account: `think-reason-learn-toolkit` (four benchmark kits, including VCBench's public split of 4,500 real founders, with cached Jev answers and cached scores of Vela's models) and `gpbench-intern` (GP-Bench, a simulated fund).
+
+- **Read at run time, never copied.** Scripts read both from checkouts beside this repo (`../think-reason-learn-toolkit`, `../gpbench-intern`, or `TRL_TOOLKIT_DIR` / `GPBENCH_DIR`).
+- **May be committed:** our code; our own models' predictions, keyed by the benchmark's row id, with no label and no text; aggregate metrics of our own models.
+- **Never committed:** profiles, texts, labels, folds, cached answers, the toolkit's questions and policies, the scores of Vela's models and any number computed from them, and anything from GP-Bench (records, traces, scores).
+- **Where those go:** `private/` (git-ignored), written by a script that can regenerate them, and reported to the owner in chat.
+- This rule is revisited if the owner makes this repo private, or Vela agrees a number can be published.
+
+### 12.3 Protocol (adds to sections 4b and 11)
+
+- **Pre-register.** Each experiment folder has a `PREREGISTRATION.md`: the question, the exact procedure, the metrics, the predictions, and what each outcome would mean. It is committed before any score is read, and the experiment's README names that commit and lists every deviation.
+- **Vela's bar for "better":** a paired bootstrap interval that excludes zero, on rows nothing was tuned on.
+- **Rows used for tuning are never the rows scored.** Where a benchmark has folds, score out of fold. Stage 1's test split is read once per new condition, after everything is chosen on val. GP-Bench seeds 7 to 36 are kept for the final comparison.
+- One change at a time. Report what was tried and discarded. Report cost and time. A second dataset before any general claim.
+- Every model call goes through TRL's `LLMSession`, and each experiment's `config.json` records the TRL and Kev versions.
+
+### 12.4 Steps
+
+Steps after the one in progress are proposals, agreed with the owner one at a time. Status is kept in `results/stage2/README.md`.
+
+| Step | Prompt cue | What it does | Runs on |
+|---|---|---|---|
+| S1 | "Run the VCBench transfer test." | Kev as released, and Kev fine-tuned on generated founders (C4), scored on 4,500 real founders they have never seen. | CPU, here |
+| S2 | "Port the decision combiner to TRL 0.4.0, with probabilities in the answers text." | Brings the fork's decision combiner and choice descriptions up to upstream 0.4.0 (the toolkit needs 0.4.0), and lets the decision model read each answer's probability instead of yes/no. | CPU, here (the fork) |
+| S3 | "Fine-tune Kev on real founders." | Kev as a direct reader trained on VCBench's public split, scored out of fold, started from the released checkpoint and from C4. | Kaggle |
+| S4 | "Redo C3 with probabilities." | Stage 1's C3 with the fixed input: chosen on val, then test once. | Kaggle |
+| S5 | "Compare Kev with Jev as the answerer." | Kev answers the toolkit's cached questions for the same rows as Jev did. | Kaggle |
+| S6 | "Test calibration on GP-Bench." | A calibrated reader inside a fund harness, against the shipped baselines. Results stay private (12.2). | CPU, here |
+| S7 | "Run the interp steps." | Stage F's flips and probes, on generated founders (where the generator's noise-free score is the answer key) and on real ones. | Kaggle |
+
+### 12.5 Layout
+
+```
+research/stage2/                         stage 2 code; reuses research/common.py, kev_predict.py and metrics.py
+data/stage2/<benchmark>/predictions/     our models' predictions: row id and probability only
+results/stage2/README.md                 START HERE for stage 2: the status of every step
+results/stage2/FINDINGS.md               plain-English findings, as in section 9c
+results/stage2/experiments/s<N>_<name>/  section 9c's folder layout, plus PREREGISTRATION.md
+private/                                 git-ignored: anything derived from Vela's private material
+```
+
+Decisions and GPU runs go in `results/DECISIONS.md` and `results/RUNS.md` as before, marked with the step (S1, S2, ...).
+
+### 12.6 Kaggle in stage 2
+
+The loop is stage 1's: set `TASK` in `kaggle/run.sh`, push, the owner reruns `kaggle/runner.ipynb`, and the outputs land on the `kaggle-results` branch. That branch is public too, so a task that reads private data gets it from a private Kaggle dataset the owner uploads, and writes only what 12.2 allows.

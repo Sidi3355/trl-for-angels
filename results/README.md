@@ -1,5 +1,9 @@
 # Results: start here
 
+> **Stage 2 (from 2026-12-05):** the research now continues on real benchmarks. This page is
+> stage 1, the finished hackathon research. Stage 2 starts at
+> [stage2/README.md](stage2/README.md).
+
 **What this project tests:** TRL writes yes/no questions about a founder and answers them.
 Which final step (the "learn stage") turns those answers into the most accurate and best
 calibrated prediction of founder success? Terms are explained in

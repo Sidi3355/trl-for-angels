@@ -592,3 +592,40 @@ while doing the work: date, decision, reason, evidence. Newest last.
 - **Preprint:** `paper/main.tex` and `paper/main.pdf` (LaTeX, built with `latexmk -pdf`), with
   figures from `paper/make_figures.py`, all from committed results. Author and affiliation are
   placeholders for the owner to fill in.
+
+# Stage 2 (from 2026-12-05)
+
+Entries below belong to stage 2 (`MASTER_PLAN.md` section 12). Each is marked with its step.
+
+## 2026-12-05 · Stage 2 · Research only, in this repo
+
+- **Decision (owner):** the app is frozen and the work is research only. Stage 2 lives in this
+  repository: code in `research/stage2/`, results from `results/stage2/README.md`.
+- **Decision:** this repository is public and stage 2 uses two private repositories from Vela,
+  so nothing from them is committed: no profiles, labels, folds, cached answers or scores of
+  Vela's models. Scripts read them at run time from a checkout beside this repo. Our own
+  models' predictions (row id and probability) and aggregate scores are committed. Anything
+  else derived from the private material goes to `private/`, which is git-ignored.
+- **Reason:** the toolkit asks that its texts are not shared, and the scores of Vela's models
+  are Vela's to publish.
+- **Evidence:** `MASTER_PLAN.md` sections 0 and 12.2.
+
+## 2026-12-05 · Stage 2 · TRL and Kev versions
+
+- **Checked:** upstream TRL is at 0.4.0 (`ac55ccb`). The fork's `feature/decision-combiner`
+  (`d9d1380`) is 2 commits ahead of 0.3.0 and 61 behind upstream, and a trial merge conflicts
+  in 7 files. Vela's toolkit needs 0.4.0, so the decision combiner is ported by hand in S2.
+- **Decision:** S1 runs on stage 1's pins (TRL fork `d9d1380`, Kev `2074cc4`, `kev-0.6b`
+  snapshot `dece6dba`), because it reuses stage 1's two models unchanged and the comparison
+  with stage 1 should differ only in the founders.
+
+## 2026-12-05 · S1 · The transfer test goes first
+
+- **Decision:** stage 2 starts with S1: stage 1's EXTRA (released Kev) and C4 (Kev fine-tuned
+  on generated founders) scored on VCBench's 4,500 real founders.
+- **Reason:** it needs no GPU, no key and no new training, so it runs here on CPU at no cost
+  (about 1.9 founders a second on 4 cores, about 40 minutes a model). It also decides something
+  for S3: whether the C4 checkpoint is worth testing as a starting point for training on real
+  founders.
+- **Pre-registered:** the procedure, metrics and predictions were committed before any score
+  was read (`results/stage2/experiments/s1_vcbench_transfer/PREREGISTRATION.md`).

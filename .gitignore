@@ -24,3 +24,6 @@ runs/
 # Frontend
 node_modules/
 .next/
+
+# Stage 2: anything derived from Vela's private material (MASTER_PLAN section 12.2)
+private/

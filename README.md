@@ -28,6 +28,10 @@ a pull request to TRL.
 > (3,000 founder profiles, 50 of them based on real founders), so no real-world accuracy is
 > claimed.
 
+**Stage 2 (from 2026-12-05): research only.** The app is frozen as it stands. The research
+continues on real benchmarks, starting with 4,500 real founders from VCBench: see
+[results/stage2/README.md](results/stage2/README.md).
+
 **Results for non-researchers start at [`results/README.md`](results/README.md).**
 
 ---
