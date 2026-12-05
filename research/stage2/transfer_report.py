@@ -203,7 +203,8 @@ def plot_distributions(ps: dict[str, np.ndarray], base_rate: float, path: Path) 
     import matplotlib.pyplot as plt
 
     edges = np.linspace(0, 1, 41)
-    fig, axes = plt.subplots(len(ps), 1, figsize=(6.4, 4.6), dpi=200, sharex=True, sharey=True)
+    fig, axes = plt.subplots(len(ps), 1, figsize=(6.4, 1.6 + 1.5 * len(ps)), dpi=200,
+                             sharex=True, sharey=True)
     fig.patch.set_facecolor(SURFACE)
     for ax, (c, p) in zip(np.atleast_1d(axes), ps.items()):
         ax.set_facecolor(SURFACE)
@@ -224,7 +225,8 @@ def plot_distributions(ps: dict[str, np.ndarray], base_rate: float, path: Path) 
     np.atleast_1d(axes)[-1].set_xlabel("Predicted probability of success, as shipped",
                                        color=TEXT, fontsize=10)
     np.atleast_1d(axes)[-1].set_xlim(0, 1)
-    fig.suptitle("What each model says about 4,500 real founders", color=TEXT, fontsize=11,
+    n = len(next(iter(ps.values())))
+    fig.suptitle(f"What each model says about {n:,} real founders", color=TEXT, fontsize=11,
                  x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     path.parent.mkdir(parents=True, exist_ok=True)
