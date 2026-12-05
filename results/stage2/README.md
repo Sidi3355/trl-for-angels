@@ -17,7 +17,7 @@ probability is worth anything where a decision depends on it. The plan and its r
 | Step | What it does | Status | Where |
 |---|---|---|---|
 | S1 | Kev, as released and as fine-tuned on generated founders, scored on 4,500 real founders it has never seen (VCBench's public split) | scoring; predictions registered | [experiments/s1_vcbench_transfer/](experiments/s1_vcbench_transfer/PREREGISTRATION.md) |
-| S2 | Port the decision combiner to TRL 0.4.0, with probabilities instead of yes/no in the text the decision model reads | next | |
+| S2 | Port the decision combiner to TRL 0.4.0, with probabilities instead of yes/no in the text the decision model reads | done: ported and tested; yes/no costs a simple reader 0.03 ROC-AUC on train | [experiments/s2_decision_combiner/](experiments/s2_decision_combiner/README.md) |
 | S3 | Fine-tune Kev on real founders and score it out of fold | proposed (Kaggle) | |
 | S4 | Redo stage 1's C3 with probabilities as its input | proposed (Kaggle) | |
 | S5 | Kev against Jev as TRL's answerer | proposed (Kaggle) | |

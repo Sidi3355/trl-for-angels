@@ -1,0 +1,31 @@
+{
+  "step": "S2",
+  "data": "stage 1's generated founders; train and val; test not read",
+  "answers": "data/answers/{train,val}.csv: Kev-0.6B's probability of yes, 40 questions",
+  "reader": "LogisticRegression(max_iter=5000), scikit-learn defaults otherwise",
+  "cross_validation": {
+    "folds": 5,
+    "stratified": true,
+    "seed": 42
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 42,
+    "stratified": true,
+    "paired": true
+  },
+  "band_edges": [
+    0.2,
+    0.4,
+    0.6,
+    0.8
+  ],
+  "band_middles": [
+    0.1,
+    0.3,
+    0.5,
+    0.7,
+    0.9
+  ],
+  "share_of_train_answers_within_0.1_of_0_or_1": 0.4909875
+}

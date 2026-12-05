@@ -629,3 +629,27 @@ Entries below belong to stage 2 (`MASTER_PLAN.md` section 12). Each is marked wi
   founders.
 - **Pre-registered:** the procedure, metrics and predictions were committed before any score
   was read (`results/stage2/experiments/s1_vcbench_transfer/PREREGISTRATION.md`).
+
+## 2026-12-05 · S2 · The decision combiner on TRL 0.4.0, with `combiner_answers`
+
+- **Done:** the decision combiner now sits on upstream 0.4.0 (`ac55ccb`) in the fork, on the
+  new branch `claude/sharp-galileo-1aumnj` (`f24fcc3`, then `a74d6b1`). Upstream 0.4.0
+  already has the choice descriptions and the keyless-server fix, so only the combiner commit
+  was moved. Its four conflicts (changelog, two test files, the System One adapter) were
+  settled in upstream's favour. `feature/decision-combiner` and `main` were not touched, and
+  no pull request was opened.
+- **Decision:** a new option, `combiner_answers`, sets how the decision model reads each
+  answer: `"yes_no"` (the default, as in stage 1), `"percent"` ("83% yes") or `"bands"` (five
+  words). A fitted model keeps its style and predicts with it; a model saved without one
+  reads yes/no, as before.
+- **Reason:** stage 1's C2 and C3 read answers cut at 0.5 while the elastic net read
+  probabilities. On train (5-fold) that cut costs a logistic regression 0.030 ROC-AUC
+  (interval 0.017 to 0.046); percentages cost 0.001 and five words 0.008. On val the loss is
+  not detectable (0.007, interval −0.023 to +0.040).
+- **Checks:** 426 tests pass (6 new), `ruff` clean, `pyright` clean on the files touched. On
+  the whole library `pyright` reports 397 errors here with or without the port (no PyTorch in
+  this environment, newer scikit-learn than the lock file).
+- **Evidence:** `results/stage2/experiments/s2_decision_combiner/`.
+- **Stage 1's pins are unchanged:** S1 and any rerun of a stage 1 condition still use the
+  0.3.0 branch (`d9d1380`).
+
